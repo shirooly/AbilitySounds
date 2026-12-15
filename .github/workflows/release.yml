@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check the version number
+        shell: pwsh
+        run: |
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') { throw "Use three numbers, like 1.0.0" }
+
+      - name: Download Dalamud
+        shell: pwsh
+        run: |
+          $dev = "$env:APPDATA\XIVLauncher\addon\Hooks\dev"
+          Invoke-WebRequest https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile dalamud.zip
+          Expand-Archive dalamud.zip -DestinationPath $dev
+
+      - name: Build
+        shell: pwsh
+        run: dotnet build AbilitySounds.csproj -c Release "-p:Version=$env:VERSION.0"
+
+      - name: Prepare release files
+        shell: pwsh
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          $zip = Get-ChildItem bin -Recurse -Filter latest.zip | Select-Object -First 1
+          if (-not $zip) { throw "latest.zip was not produced" }
+
+          Expand-Archive $zip.FullName -DestinationPath check
+          foreach ($f in "AbilitySounds.dll", "AbilitySounds.json", "NAudio.Core.dll", "NAudio.Wasapi.dll", "NAudio.WinMM.dll") {
+            if (-not (Test-Path "check\$f")) { throw "$f is missing from the zip" }
+          }
+
+          $entry = Get-Content check\AbilitySounds.json -Raw | ConvertFrom-Json
+          $url = "https://github.com/$env:REPO/releases/download/v$env:VERSION/latest.zip"
+          $extra = @{
+            RepoUrl = "https://github.com/$env:REPO"
+            DownloadLinkInstall = $url
+            DownloadLinkUpdate = $url
+            DownloadLinkTesting = $url
+            IsHide = $false
+            IsTestingExclusive = $false
+            LastUpdate = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+          }
+          foreach ($key in $extra.Keys) {
+            $entry | Add-Member -NotePropertyName $key -NotePropertyValue $extra[$key] -Force
+          }
+          ConvertTo-Json -InputObject @($entry) -Depth 5 | Set-Content repo.json
+          Copy-Item $zip.FullName latest.zip
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$env:VERSION" latest.zip repo.json --title "v$env:VERSION" --generate-notes --latest
