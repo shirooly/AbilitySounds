@@ -3,7 +3,7 @@
     "Author": "Shirooly",
     "Name": "Ability Sounds",
     "InternalName": "AbilitySounds",
-    "AssemblyVersion": "1.0.0.0",
+    "AssemblyVersion": "1.0.1.0",
     "Description": "Plays your own sound files when combat job abilities execute",
     "ApplicableVersion": "any",
     "Tags": [
@@ -18,12 +18,12 @@
     "LoadPriority": 0,
     "Punchline": "Play your own sounds when abilities are used.",
     "AcceptsFeedback": true,
-    "IsHide": false,
-    "LastUpdate": 1797342572,
-    "IsTestingExclusive": false,
-    "DownloadLinkTesting": "https://github.com/shirooly/AbilitySounds/releases/download/v1.0.0/latest.zip",
     "RepoUrl": "https://github.com/shirooly/AbilitySounds",
-    "DownloadLinkInstall": "https://github.com/shirooly/AbilitySounds/releases/download/v1.0.0/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/shirooly/AbilitySounds/releases/download/v1.0.0/latest.zip"
+    "LastUpdate": 1797857296,
+    "DownloadLinkInstall": "https://github.com/shirooly/AbilitySounds/releases/download/v1.0.1/latest.zip",
+    "IsTestingExclusive": false,
+    "DownloadLinkUpdate": "https://github.com/shirooly/AbilitySounds/releases/download/v1.0.1/latest.zip",
+    "IsHide": false,
+    "DownloadLinkTesting": "https://github.com/shirooly/AbilitySounds/releases/download/v1.0.1/latest.zip"
   }
 ]
