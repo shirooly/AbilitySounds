@@ -112,7 +112,9 @@ internal sealed class JobCatalog
             if (owner == job.Id || (parentAbbreviation != null && owner == job.ParentId))
                 return true;
 
-            if (!action.IsPlayerAction || action.ClassJobLevel == 0)
+            // Follow-ups, combo/proc replacements and pet actions are not "player actions", but they
+            // carry a job-specific category. Category 1 (all classes) is excluded to skip duty actions.
+            if (action.ClassJobLevel == 0 || (!action.IsPlayerAction && action.ClassJobCategory.RowId == 1))
                 return false;
 
             return Includes(action.ClassJobCategory.RowId, job.Id, job.EnglishAbbreviation)

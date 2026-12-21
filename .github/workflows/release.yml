@@ -73,3 +73,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "v$env:VERSION" latest.zip repo.json --title "v$env:VERSION" --generate-notes --latest
+
+      # Keep the copy in the repo current, for the raw.githubusercontent.com address.
+      - name: Commit repo.json to main
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add repo.json
+          git commit -m "Update repo.json for v$env:VERSION"
+          git push origin HEAD:main

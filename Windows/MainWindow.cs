@@ -81,37 +81,50 @@ internal sealed class MainWindow : Window
         if (!ImGui.BeginTable(tableId, Columns, ImGuiTableFlags.SizingStretchSame))
             return;
 
+        // Width of the widest icon + name (across all jobs, so every column and both tables line up).
+        var widestLabel = plugin.Catalog.Jobs.Select(j => ImGui.CalcTextSize(JobLabel(j)).X).DefaultIfEmpty(0).Max();
+        var contentWidth = (40 * ImGuiHelpers.GlobalScale) + widestLabel;
+
         foreach (var job in jobs)
         {
             ImGui.TableNextColumn();
-            DrawJobCell(job);
+            DrawJobCell(job, contentWidth);
         }
 
         ImGui.EndTable();
     }
 
-    private void DrawJobCell(Job job)
+    private void DrawJobCell(Job job, float contentWidth)
     {
         using var id = ImRaii.PushId((int)job.Id);
         var iconSize = 32 * ImGuiHelpers.GlobalScale;
 
-        if (ImGui.Selectable("##job", false, ImGuiSelectableFlags.None, new Vector2(0, iconSize)))
+        // Center the icon + name in the column, and size the clickable row (and so its hover highlight)
+        // to just that block. The icon is drawn from the cursor, not the selectable's rect, because that
+        // rect reaches past the cell's left edge and was clipping the icons in the first column.
+        var available = ImGui.GetContentRegionAvail().X;
+        var width = Math.Min(contentWidth, available);
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + ((available - width) / 2));
+        var min = ImGui.GetCursorScreenPos();
+
+        if (ImGui.Selectable("##job", false, ImGuiSelectableFlags.None, new Vector2(width, iconSize)))
         {
             selected = job;
             search = string.Empty;
         }
 
         // Paint the icon and name on top of the clickable row.
-        var min = ImGui.GetItemRectMin();
         var draw = ImGui.GetWindowDrawList();
         draw.AddImage(GameIcon.Handle(job.IconId), min, min + new Vector2(iconSize, iconSize));
 
-        var label = $"{job.Name} - {job.Abbreviation}";
+        var label = JobLabel(job);
         var textPos = min + new Vector2(
             iconSize + (8 * ImGuiHelpers.GlobalScale),
             (iconSize - ImGui.GetTextLineHeight()) / 2);
         draw.AddText(textPos, ImGui.GetColorU32(ImGuiCol.Text), label);
     }
+
+    private static string JobLabel(Job job) => $"{job.Name} - {job.Abbreviation}";
 
     private void DrawJobPage(Job job)
     {
